@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="manifest" href="/donttouch/manifest.json">
+  <link rel="apple-touch-icon" href="/donttouch/icons/icon-192.png">
+  <title>Don't Touch</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --accent: #ff4757;
+      --accent-soft: rgba(255, 71, 87, 0.15);
+      --accent-glow: rgba(255, 71, 87, 0.3);
+      --green: #2ed573;
+      --green-soft: rgba(46, 213, 115, 0.15);
+      --green-glow: rgba(46, 213, 115, 0.3);
+      --text: #f0f0f0;
+      --text-dim: #555;
+      --text-mid: #888;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 2rem;
+      position: absolute;
+      inset: 0;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* === HOME SCREEN === */
+    .home-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+
+    .home-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      margin-bottom: 3rem;
+      letter-spacing: 0.05em;
+    }
+
+    .start-btn {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid #2a2a2a;
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .start-btn:active {
+      transform: scale(0.95);
+      border-color: var(--accent);
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .best-record {
+      margin-top: 2.5rem;
+      text-align: center;
+    }
+
+    .best-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      margin-bottom: 0.3rem;
+    }
+
+    .best-time {
+      font-size: 1.8rem;
+      font-weight: 200;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-mid);
+    }
+
+    /* === COUNTDOWN SCREEN === */
+    .countdown-number {
+      font-size: 8rem;
+      font-weight: 100;
+      color: var(--accent);
+      opacity: 0;
+      transform: scale(1.5);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .countdown-number.pop {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .countdown-hint {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      margin-top: 1rem;
+    }
+
+    /* === ACTIVE SCREEN === */
+    .active-screen {
+      background: var(--bg);
+      transition: background 0.3s;
+    }
+
+    .active-timer {
+      font-size: 5rem;
+      font-weight: 100;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .active-ms {
+      font-size: 1.5rem;
+      font-weight: 200;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2rem;
+    }
+
+    .active-status {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-bottom: 2rem;
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--green-glow); opacity: 1; }
+      50% { box-shadow: 0 0 20px 8px var(--green-glow); opacity: 0.7; }
+    }
+
+    .cancel-hint {
+      position: absolute;
+      bottom: 3rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* === FAIL SCREEN === */
+    .fail-screen {
+      background: var(--bg);
+    }
+
+    .fail-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .fail-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .fail-reason {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+
+    .fail-time-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      margin-bottom: 0.3rem;
+    }
+
+    .fail-time {
+      font-size: 3.5rem;
+      font-weight: 100;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 0.3rem;
+    }
+
+    .fail-ms {
+      font-size: 1.2rem;
+      font-weight: 200;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2rem;
+    }
+
+    .new-record {
+      display: none;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #ffa502;
+      margin-bottom: 1.5rem;
+      animation: recordPulse 1s ease-in-out infinite;
+    }
+
+    .new-record.visible {
+      display: block;
+    }
+
+    @keyframes recordPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .share-btn, .retry-btn {
+      padding: 0.8rem 2rem;
+      border-radius: 2rem;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s;
+      margin-bottom: 0.8rem;
+      width: 200px;
+    }
+
+    .share-btn:active, .retry-btn:active {
+      transform: scale(0.95);
+    }
+
+    .share-btn {
+      background: var(--accent);
+      color: white;
+    }
+
+    .retry-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid #2a2a2a;
+    }
+
+    /* Shake animation for fail */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+      20%, 40%, 60%, 80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    /* Screen flash on fail */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 0.1s;
+    }
+
+    .flash-overlay.flash {
+      opacity: 0.3;
+    }
+  </style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flashOverlay"></div>
+
+<!-- HOME -->
+<div class="screen active" id="homeScreen">
+  <div class="home-title">Don't Touch</div>
+  <div class="home-subtitle">put your phone down</div>
+  <button class="start-btn" id="startBtn">START</button>
+  <div class="best-record">
+    <div class="best-label">Best</div>
+    <div class="best-time" id="bestTime">0:00</div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="screen" id="countdownScreen">
+  <div class="countdown-number" id="countdownNum">3</div>
+  <div class="countdown-hint">put your phone down...</div>
+</div>
+
+<!-- ACTIVE -->
+<div class="screen active-screen" id="activeScreen">
+  <div class="pulse-dot"></div>
+  <div class="active-status">don't touch</div>
+  <div class="active-timer" id="activeTimer">0:00</div>
+  <div class="active-ms" id="activeMs">.00</div>
+  <div class="cancel-hint">tap screen to give up</div>
+</div>
+
+<!-- FAIL -->
+<div class="screen fail-screen" id="failScreen">
+  <div class="fail-icon">📱</div>
+  <div class="fail-title shake" id="failTitle">Busted!</div>
+  <div class="fail-reason" id="failReason">you touched the screen</div>
+  <div class="fail-time-label">You lasted</div>
+  <div class="fail-time" id="failTime">0:00</div>
+  <div class="fail-ms" id="failMs">.00</div>
+  <div class="new-record" id="newRecord">★ new personal best ★</div>
+  <button class="share-btn" id="shareBtn">Share Result</button>
+  <button class="retry-btn" id="retryBtn">Try Again</button>
+</div>
+
+<script>
+  // State
+  let state = 'home'; // home, countdown, active, fail
+  let startTime = 0;
+  let elapsed = 0;
+  let timerRAF = null;
+  let bestMs = parseInt(localStorage.getItem('donttouch_best') || '0');
+
+  // Elements
+  const homeScreen = document.getElementById('homeScreen');
+  const countdownScreen = document.getElementById('countdownScreen');
+  const activeScreen = document.getElementById('activeScreen');
+  const failScreen = document.getElementById('failScreen');
+
+  const bestTimeEl = document.getElementById('bestTime');
+  const countdownNum = document.getElementById('countdownNum');
+  const activeTimer = document.getElementById('activeTimer');
+  const activeMs = document.getElementById('activeMs');
+  const failTitle = document.getElementById('failTitle');
+  const failReason = document.getElementById('failReason');
+  const failTime = document.getElementById('failTime');
+  const failMs = document.getElementById('failMs');
+  const newRecord = document.getElementById('newRecord');
+  const flashOverlay = document.getElementById('flashOverlay');
+
+  // Format
+  function fmtTime(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  function fmtMs(ms) {
+    const frac = Math.floor((ms % 1000) / 10);
+    return `.${frac.toString().padStart(2, '0')}`;
+  }
+
+  function showBest() {
+    bestTimeEl.textContent = bestMs > 0 ? fmtTime(bestMs) : '—';
+  }
+  showBest();
+
+  // Screen management
+  function showScreen(name) {
+    [homeScreen, countdownScreen, activeScreen, failScreen].forEach(s => s.classList.remove('active'));
+    const map = { home: homeScreen, countdown: countdownScreen, active: activeScreen, fail: failScreen };
+    map[name].classList.add('active');
+    state = name;
+  }
+
+  // Countdown
+  function startCountdown() {
+    showScreen('countdown');
+    let count = 3;
+    countdownNum.textContent = count;
+    countdownNum.classList.remove('pop');
+
+    setTimeout(() => countdownNum.classList.add('pop'), 50);
+
+    const cdInterval = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(cdInterval);
+        beginChallenge();
+        return;
+      }
+      countdownNum.classList.remove('pop');
+      countdownNum.textContent = count;
+      setTimeout(() => countdownNum.classList.add('pop'), 50);
+      if (navigator.vibrate) navigator.vibrate(30);
+    }, 1000);
+  }
+
+  // Challenge start
+  function beginChallenge() {
+    showScreen('active');
+    startTime = performance.now();
+    elapsed = 0;
+    activeTimer.textContent = '0:00';
+    activeMs.textContent = '.00';
+    tickTimer();
+
+    // Reset orientation baseline
+    orientationReady = false;
+    bassBeta = null;
+    baseGamma = null;
+
+    // Listeners for fail
+    setTimeout(() => {
+      // Small delay so the screen transition touch doesn't trigger fail
+      document.addEventListener('touchstart', onTouch, { once: true, passive: true });
+      document.addEventListener('touchmove', onTouchMove, { passive: true });
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('devicemotion', onMotion);
+      window.addEventListener('deviceorientation', onOrientation);
+    }, 500);
+  }
+
+  function tickTimer() {
+    if (state !== 'active') return;
+    elapsed = performance.now() - startTime;
+    activeTimer.textContent = fmtTime(elapsed);
+    activeMs.textContent = fmtMs(elapsed);
+    timerRAF = requestAnimationFrame(tickTimer);
+  }
+
+  // Motion & orientation detection
+  const MOTION_GRACE_MS = 2000; // ignore first 2s
+  const ACCEL_THRESHOLD = 3;    // m/s² — pure acceleration (gravity removed)
+  const GYRO_THRESHOLD = 50;    // °/s — rotational speed
+  const TILT_THRESHOLD = 15;    // degrees change from baseline
+
+  let baseAlpha = null, bassBeta = null, baseGamma = null;
+  let orientationReady = false;
+
+  function onMotion(e) {
+    if (state !== 'active') return;
+    if (elapsed < MOTION_GRACE_MS) return;
+
+    // Use acceleration without gravity (cleaner signal)
+    const acc = e.acceleration || e.accelerationIncludingGravity;
+    if (!acc) return;
+
+    const x = acc.x || 0, y = acc.y || 0, z = acc.z || 0;
+
+    // If we're using accelerationIncludingGravity, subtract ~9.8
+    if (!e.acceleration) {
+      const mag = Math.sqrt(x * x + y * y + z * z);
+      if (Math.abs(mag - 9.81) > ACCEL_THRESHOLD * 2) {
+        fail('you picked up the phone');
+      }
+      return;
+    }
+
+    // Pure acceleration — any significant movement
+    const accelMag = Math.sqrt(x * x + y * y + z * z);
+    if (accelMag > ACCEL_THRESHOLD) {
+      fail('you picked up the phone');
+      return;
+    }
+
+    // Gyroscope from rotationRate
+    const rot = e.rotationRate;
+    if (rot) {
+      const rotMag = Math.sqrt(
+        (rot.alpha || 0) ** 2 +
+        (rot.beta || 0) ** 2 +
+        (rot.gamma || 0) ** 2
+      );
+      if (rotMag > GYRO_THRESHOLD) {
+        fail('you rotated the phone');
+      }
+    }
+  }
+
+  // Orientation detection — detect tilt changes
+  function onOrientation(e) {
+    if (state !== 'active') return;
+    if (elapsed < MOTION_GRACE_MS) return;
+
+    const beta = e.beta;   // front-back tilt (-180 to 180)
+    const gamma = e.gamma; // left-right tilt (-90 to 90)
+
+    if (beta === null || gamma === null) return;
+
+    // Set baseline on first reading after grace period
+    if (!orientationReady) {
+      bassBeta = beta;
+      baseGamma = gamma;
+      orientationReady = true;
+      return;
+    }
+
+    const deltaBeta = Math.abs(beta - bassBeta);
+    const deltaGamma = Math.abs(gamma - baseGamma);
+
+    if (deltaBeta > TILT_THRESHOLD || deltaGamma > TILT_THRESHOLD) {
+      fail('you tilted the phone');
+    }
+  }
+
+  // Touch detection
+  function onTouch(e) {
+    if (state !== 'active') return;
+    fail('you touched the screen');
+  }
+
+  // Scroll detection — swiping counts as touching
+  function onTouchMove(e) {
+    if (state !== 'active') return;
+    fail('you scrolled the screen');
+  }
+
+  // App switch / tab change detection
+  function onVisibilityChange() {
+    if (state !== 'active') return;
+    if (document.hidden) {
+      fail('you left the app');
+    }
+  }
+
+  function onBlur() {
+    if (state !== 'active') return;
+    fail('you switched apps');
+  }
+
+  // Fail!
+  function fail(reason) {
+    if (state !== 'active') return;
+    state = 'fail';
+
+    cancelAnimationFrame(timerRAF);
+    document.removeEventListener('touchstart', onTouch);
+    document.removeEventListener('touchmove', onTouchMove);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('devicemotion', onMotion);
+    window.removeEventListener('deviceorientation', onOrientation);
+    orientationReady = false;
+
+    // Flash + vibrate
+    flashOverlay.classList.add('flash');
+    setTimeout(() => flashOverlay.classList.remove('flash'), 200);
+    if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+
+    // Check record
+    const isRecord = elapsed > bestMs;
+    if (isRecord) {
+      bestMs = Math.floor(elapsed);
+      localStorage.setItem('donttouch_best', bestMs.toString());
+    }
+
+    // Update fail screen
+    failTime.textContent = fmtTime(elapsed);
+    failMs.textContent = fmtMs(elapsed);
+    failReason.textContent = reason;
+    newRecord.classList.toggle('visible', isRecord);
+    failTitle.classList.remove('shake');
+
+    showScreen('fail');
+    setTimeout(() => failTitle.classList.add('shake'), 50);
+  }
+
+  // Share
+  document.getElementById('shareBtn').addEventListener('click', () => {
+    const time = fmtTime(elapsed) + fmtMs(elapsed);
+    const text = `I lasted ${time} without touching my phone 📱\n\nCan you beat me?\n\n#DontTouchChallenge`;
+
+    if (navigator.share) {
+      navigator.share({ title: "Don't Touch", text }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('shareBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Share Result', 1500);
+      });
+    }
+  });
+
+  // Retry
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    showBest();
+    startCountdown();
+  });
+
+  // Start
+  document.getElementById('startBtn').addEventListener('click', () => {
+    // Request motion + orientation permission on iOS 13+
+    const promises = [];
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      promises.push(DeviceMotionEvent.requestPermission());
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      promises.push(DeviceOrientationEvent.requestPermission());
+    }
+    if (promises.length > 0) {
+      Promise.all(promises)
+        .then(() => startCountdown())
+        .catch(() => startCountdown());
+    } else {
+      startCountdown();
+    }
+  });
+
+  // Prevent scroll / pull-to-refresh
+  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+  // Wake lock — keep screen on during challenge
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      wakeLock.release();
+      wakeLock = null;
+    }
+  }
+
+  // PWA service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/donttouch/sw.js').catch(() => {});
+  }
+</script>
+
+</body>
+</html>
